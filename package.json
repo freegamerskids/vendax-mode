@@ -1,0 +1,12 @@
+{
+	"name": "vendax-mode",
+	"version": "0.1.0",
+	"description": "Vendax Mode for omp: a hardcoded reasoning prefill plus an appended system prompt.",
+	"type": "module",
+	"license": "MIT",
+	"keywords": ["omp", "omp-plugin", "extension", "reasoning", "system-prompt"],
+	"omp": {
+		"extensions": ["./src/index.ts"]
+	},
+	"files": ["src"]
+}
