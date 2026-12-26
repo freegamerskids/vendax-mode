@@ -60,6 +60,7 @@ A reasoning prefill depends on the provider accepting a trailing assistant turn 
 
 - By default, Mistral and DeepSeek-style providers with typed reasoning content (for example `mistral-reasoning-content-parts`) receive the prefill as a thinking part.
 - With Mistral tag mode enabled, the prefill is sent as assistant text `<reasoning>...</reasoning>` instead. Use it for endpoints that expect the tag rather than a typed thinking part.
+- For Mistral chat-completions models, a `before_provider_request` hook adds `prefix: true` to the final wire message when it is this plugin's prefill. Mistral requires this flag for a trailing assistant turn; other messages and providers are unchanged.
 - Anthropic rejects assistant-prefill endings, may drop unsigned thinking, and appends a continuation pad. The prefill may degrade to a text prefix or be omitted there.
 - Providers that do not replay assistant reasoning still receive the trailing assistant message but may discard the thinking text.
 
