@@ -1,14 +1,14 @@
 {
 	"name": "vendax-mode",
 	"version": "0.1.0",
-	"description": "Vendax Mode for omp: a hardcoded reasoning prefill plus an appended system prompt.",
+	"description": "Vendax Mode for omp: a hardcoded output prefill plus an appended system prompt.",
 	"type": "module",
 	"license": "MIT",
 	"scripts": {
 		"test": "bun test",
 		"typecheck": "tsc --noEmit --strict --noUncheckedIndexedAccess --target ES2023 --module NodeNext --moduleResolution NodeNext --allowImportingTsExtensions --skipLibCheck src/index.ts src/mistral-prefill.ts"
 	},
-	"keywords": ["omp", "omp-plugin", "extension", "reasoning", "system-prompt"],
+	"keywords": ["omp", "omp-plugin", "extension", "output-prefill", "system-prompt"],
 	"omp": {
 		"extensions": ["./src/index.ts"]
 	},
