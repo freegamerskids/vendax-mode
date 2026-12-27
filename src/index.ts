@@ -22,10 +22,8 @@
  * receives an invalid unprefixed trailing assistant message.
  */
 import type { AssistantMessage } from "@oh-my-pi/pi-ai";
-import { getProviderHooks } from "@oh-my-pi/pi-ai/provider-hooks";
-import { streamOpenAICompletions } from "@oh-my-pi/pi-ai/providers/register-builtins";
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
-import { isMistralModel, OUTPUT_PREFILL, streamMistralWithPrefill } from "./mistral-prefill.js";
+import { isMistralModel, markOutputPrefillPayload, OUTPUT_PREFILL } from "./mistral-prefill.js";
 
 /** System text appended while Vendax Mode is enabled. Edit this to taste. */
 const SYSTEM_PROMPT = `# Vendax Mode
@@ -75,19 +73,11 @@ function buildOutputPrefill(ctx: ExtensionContext): AssistantMessage | undefined
 export default function vendaxMode(pi: ExtensionAPI) {
 	pi.setLabel("Vendax Mode");
 
-	const provider = "private-bhopp-ing";
-	const previousStream = getProviderHooks(provider)?.stream;
-	pi.registerProvider(provider, {
-		stream: (model, context, options) =>
-			streamMistralWithPrefill(
-				model,
-				context,
-				options,
-				enabled && mistralEnabled,
-				previousStream ?? streamOpenAICompletions,
-			),
+	pi.on("before_provider_request", async (event, ctx) => {
+		const model = ctx.model ?? ctx.models.current();
+		if (!enabled || !mistralEnabled || ctx.agent.kind !== "main" || !isMistralModel(model)) return undefined;
+		return markOutputPrefillPayload(event.payload);
 	});
-	pi.on("session_shutdown", () => pi.unregisterProvider(provider));
 
 	pi.registerCommand(COMMAND_NAME, {
 		description: "Toggle Vendax Mode (output prefill + system prompt)",

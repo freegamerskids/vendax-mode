@@ -19,7 +19,7 @@ omp plugin link .
 
 Or install a published package with `omp plugin install vendax-mode`.
 
-The plugin is enabled as soon as it loads.
+The plugin is enabled as soon as it loads. Restart omp after updating it; running sessions keep their loaded extension code. For a linked installation, pull the linked checkout before restarting. For a packaged installation, install the updated package before restarting.
 
 ## Usage
 
@@ -67,9 +67,9 @@ An output prefill depends on the provider accepting a trailing assistant text tu
 
 ## Development
 
-The Mistral integration uses `@oh-my-pi/pi-ai` and `@oh-my-pi/pi-catalog` at runtime. Other extension imports are type-only and erased at load.
+The extension has no runtime package imports. `@oh-my-pi/pi-ai`, `@oh-my-pi/pi-catalog`, and `@oh-my-pi/pi-coding-agent` are development-only type dependencies.
 
-Install the development-only typecheck packages and run the checks:
+Install the development packages and run the checks:
 
 ```sh
 bun install
