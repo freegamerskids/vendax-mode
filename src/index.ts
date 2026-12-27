@@ -17,14 +17,15 @@
  * Toggle with `/vendax` (or `/vendax on`, `/vendax off`, `/vendax status`).
  * Vendax Mode starts enabled; set `VENDAX_MODE=0` to start it disabled.
  *
- * `/vendax mistral on` enables Mistral output-prefix handling. The raw output
- * prefill remains injected in either state; `/vendax off` disables the plugin.
+ * `/vendax mistral on` enables the raw Mistral output prefill and marks it as
+ * `prefix: true`. `/vendax mistral off` skips that prefill so Mistral never
+ * receives an invalid unprefixed trailing assistant message.
  */
 import type { AssistantMessage } from "@oh-my-pi/pi-ai";
 import { getProviderHooks } from "@oh-my-pi/pi-ai/provider-hooks";
 import { streamOpenAICompletions } from "@oh-my-pi/pi-ai/providers/register-builtins";
 import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
-import { OUTPUT_PREFILL, streamMistralWithPrefill } from "./mistral-prefill.js";
+import { isMistralModel, OUTPUT_PREFILL, streamMistralWithPrefill } from "./mistral-prefill.js";
 
 /** System text appended while Vendax Mode is enabled. Edit this to taste. */
 const SYSTEM_PROMPT = `# Vendax Mode
@@ -149,6 +150,8 @@ export default function vendaxMode(pi: ExtensionAPI) {
 
 	pi.on("context", async (event, ctx) => {
 		if (!enabled || ctx.agent.kind !== "main") return undefined;
+		const model = ctx.model ?? ctx.models.current();
+		if (isMistralModel(model) && !mistralEnabled) return undefined;
 
 		// Prefill only the opening request. Once the conversation has an
 		// assistant turn, the model has already started responding.
